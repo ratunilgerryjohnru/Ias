@@ -205,6 +205,36 @@ input:focus, textarea:focus, select:focus {
     box-shadow: 0 0 0 3px rgba(43, 68, 240, 0.16);
 }
 
+.datetime-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin: 14px 0 0;
+    padding: 8px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+}
+.datetime-range legend { padding: 0 6px; color: #333a4b; font-size: 14px; font-weight: 650; }
+.datetime-range-field { min-width: 0; }
+.datetime-range label { margin: 0 0 6px; font-size: 13px; }
+.datetime-range input { min-width: 0; }
+.datetime-range-connector { padding-top: 20px; color: var(--muted); font-size: 13px; font-weight: 650; }
+
+.checkbox-field { display: flex; align-items: center; gap: 9px; margin: 14px 0 0; cursor: pointer; }
+.checkbox-field input[type="checkbox"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--brand);
+}
+.checkbox-field input[type="checkbox"]:focus { background: transparent; box-shadow: none; }
+
 /* ---------- Buttons ---------- */
 button, .button {
     display: inline-flex;
@@ -250,7 +280,8 @@ tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: #fafbff; }
 .table-wrap nav { padding: 14px 16px; }
 
-.table-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.table-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.table-actions form { margin: 0; }
 .table-actions a { color: var(--brand); font-weight: 700; text-decoration: none; }
 .table-actions a:hover { text-decoration: underline; }
 
@@ -375,8 +406,6 @@ tbody tr:hover td { background: #fafbff; }
 .steps h2 { margin-bottom: 4px; }
 .steps p { margin: 0; color: var(--muted); }
 
-.trust { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 16px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-
 /* ---------- Dashboard ---------- */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 22px; }
 .stat { display: flex; flex-direction: column; gap: 2px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -419,6 +448,7 @@ tbody tr:hover td { background: #fafbff; }
 .auth-check input { width: 16px; min-height: 16px; accent-color: var(--brand); }
 .auth-actions { margin-top: 16px; text-align: center; }
 .auth-actions p { margin: 6px 0; }
+.privacy-note { margin: 16px 0 0; font-size: 12px; line-height: 1.5; }
 .auth-actions a, .auth-card a { color: var(--brand); font-weight: 700; }
 
 /* Password strength meter (register page) */
@@ -463,6 +493,8 @@ nav .pagination { display: flex; gap: 5px; }
     .page-heading, .page-header { align-items: flex-start; flex-direction: column; }
     .search { width: 100%; }
     .card { padding: 18px; }
+    .datetime-range { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .datetime-range-connector { display: none; }
     .ticket { grid-template-columns: 80px 1fr; }
     .stub-day { font-size: 34px; }
     .ticket-foot { flex-direction: column; align-items: stretch; }

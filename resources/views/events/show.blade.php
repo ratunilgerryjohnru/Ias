@@ -14,6 +14,7 @@
         <ul class="meta" style="font-size:15px">
             <li><svg class="icon"><use href="#i-clock"/></svg>{{ $event->starts_at->format('M j, Y g:i A') }} to {{ $event->ends_at->format('g:i A') }}</li>
             <li><svg class="icon"><use href="#i-pin"/></svg>{{ $event->location }}</li>
+            <li><span><strong>Hosted by:</strong> {{ $event->hosted_by }}</span></li>
         </ul>
         <p style="margin-top:18px;white-space:pre-line">{{ $event->description }}</p>
         <div style="margin-top:20px;max-width:340px">@include('events._seats', ['event' => $event])</div>
@@ -39,7 +40,7 @@
                     <label for="full_name">Full name</label>
                     <input id="full_name" name="full_name" autocomplete="name" value="{{ old('full_name', auth()->user()->name) }}" required maxlength="120">
                     <label for="email">Email</label>
-                    <input id="email" type="email" name="email" autocomplete="email" value="{{ old('email', auth()->user()->email) }}" required maxlength="255">
+                    <input id="email" type="email" name="email" autocomplete="email" value="{{ auth()->user()->email }}" readonly maxlength="255">
                     <label for="phone">Phone (optional)</label>
                     <input id="phone" name="phone" autocomplete="tel" value="{{ old('phone') }}" maxlength="20">
                     <label for="address">Address (optional)</label>

@@ -53,10 +53,5 @@
         <li><h2>Keep your code</h2><p>You get a confirmation code to show at the door.</p></li>
     </ol>
 
-    <div class="trust">
-        <span><svg class="icon"><use href="#i-shield"/></svg> Personal details are encrypted</span>
-        <span>Role-based access for staff</span>
-        <span>Every change is recorded in an audit log</span>
-    </div>
 </div>
 @endsection

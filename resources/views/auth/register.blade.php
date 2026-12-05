@@ -27,6 +27,7 @@
             <button type="submit" style="margin-top:18px;width:100%">Create account</button>
         </form>
         <p class="muted" style="text-align:center;margin-top:16px">Already have an account? <a href="{{ route('login') }}">Log in</a></p>
+        <p class="muted privacy-note" role="note">For security, account, registration, and administrative activity is recorded in an admin-only audit log. Entries older than 30 days are purged daily; stored IP addresses are masked.</p>
     </div>
 </div>
 @endsection

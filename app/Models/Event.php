@@ -10,7 +10,7 @@ class Event extends Model
     use HasFactory;
 
     protected $fillable = [
-        'created_by', 'title', 'description', 'location',
+        'created_by', 'hosted_by', 'title', 'description', 'location',
         'starts_at', 'ends_at', 'capacity', 'is_active',
     ];
 

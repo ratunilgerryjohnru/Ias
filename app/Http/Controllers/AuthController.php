@@ -65,6 +65,7 @@ class AuthController extends Controller
         $user = User::where('email', $credentials['email'])->first();
         if (! $user) {
             $this->failedLogin($request, null, $credentials['email']);
+
             return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
         }
 
@@ -86,10 +87,12 @@ class AuthController extends Controller
             if (in_array($user->role, ['staff', 'admin'], true)) {
                 return redirect()->route('dashboard');
             }
+
             return redirect()->route('member.dashboard');
         }
 
         $this->failedLogin($request, $user, $credentials['email']);
+
         return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
     }
 
@@ -115,7 +118,7 @@ class AuthController extends Controller
             'user_id' => $user?->id,
             'action' => 'login_failed',
             'subject' => 'user',
-            'details' => 'Failed login attempt for ' . $email,
+            'details' => 'Failed login attempt',
             'ip_address' => $request->ip(),
         ]);
     }
@@ -134,6 +137,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('home');
     }
 }

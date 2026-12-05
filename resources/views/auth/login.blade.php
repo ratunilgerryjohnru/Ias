@@ -22,6 +22,7 @@
         <div class="auth-actions">
             <p class="muted">New here? <a href="{{ route('register') }}">Create an account</a></p>
         </div>
+        <p class="muted privacy-note" role="note">For security, account, registration, and administrative activity is recorded in an admin-only audit log. Entries older than 30 days are purged daily; stored IP addresses are masked.</p>
     </div>
 </div>
 @endsection

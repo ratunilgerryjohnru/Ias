@@ -26,6 +26,7 @@
             <ul class="meta">
                 <li><svg class="icon"><use href="#i-clock"/></svg>{{ $event->starts_at->format('g:i A') }} to {{ $event->ends_at->format('g:i A') }}</li>
                 <li><svg class="icon"><use href="#i-pin"/></svg>{{ $event->location }}</li>
+                <li><span><strong>Hosted by:</strong> {{ $event->hosted_by }}</span></li>
             </ul>
             <p class="muted">{{ Str::limit($event->description, 110) }}</p>
             <div class="ticket-foot">

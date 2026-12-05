@@ -40,11 +40,5 @@
 @endforelse
 </div>
 
-<div class="card" style="margin-top:26px;max-width:520px">
-    <h2>My account</h2>
-    <p style="margin:4px 0"><strong>Name:</strong> {{ auth()->user()->name }}</p>
-    <p style="margin:4px 0"><strong>Email:</strong> {{ auth()->user()->email }}</p>
-    <p class="muted" style="font-size:14px">Your details are validated and protected. Never share your password.</p>
-</div>
 </div>
 @endsection

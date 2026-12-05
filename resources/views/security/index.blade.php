@@ -31,7 +31,8 @@
 </div>
 <div class="card table-wrap">
 <h2 style="padding:20px 16px 0">Audit log</h2>
-<table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead><tbody>
+<p class="muted" style="margin:0;padding:0 16px 12px">Entries older than 30 days are purged daily; IP addresses are masked before storage.</p>
+<table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>Masked IP</th></tr></thead><tbody>
 @forelse($logs as $log)<tr><td>{{ $log->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</td><td>{{ $log->user_id ?? 'Public' }}</td><td>{{ $log->action }}</td><td>{{ $log->details }}</td><td>{{ $log->ip_address }}</td></tr>@empty<tr><td colspan="5" class="empty">No audit entries.</td></tr>@endforelse
 </tbody></table></div>
 </div>

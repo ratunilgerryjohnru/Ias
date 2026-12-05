@@ -18,7 +18,9 @@ class SecurityControllerTest extends TestCase
         $this->actingAs($admin)
             ->get('/security')
             ->assertOk()
-            ->assertSee('No backups yet.');
+            ->assertSee('No backups yet.')
+            ->assertSee('Entries older than 30 days are purged daily; IP addresses are masked before storage.')
+            ->assertSee('Masked IP');
     }
 
     public function test_restore_reports_no_backup_when_backup_directory_does_not_exist(): void
@@ -29,5 +31,20 @@ class SecurityControllerTest extends TestCase
         $this->actingAs($admin)
             ->post('/security/restore')
             ->assertRedirectBackWithErrors(['backup' => 'No backup file is available.']);
+    }
+
+    public function test_member_cannot_view_the_audit_log(): void
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        $this->actingAs($member)
+            ->get('/security')
+            ->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_before_viewing_the_audit_log(): void
+    {
+        $this->get('/security')
+            ->assertRedirect(route('login'));
     }
 }

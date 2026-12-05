@@ -79,6 +79,7 @@ class EventController extends Controller
             'title' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:3000'],
             'location' => ['required', 'string', 'max:255'],
+            'hosted_by' => ['required', 'string', 'max:120'],
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'capacity' => ['required', 'integer', 'min:1', 'max:10000'],
