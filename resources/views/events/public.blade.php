@@ -1,18 +1,46 @@
 @extends('layout')
 @section('title','Upcoming Events')
 @section('content')
-<h1>Upcoming Events</h1>
-<div class="grid">
+<div class="container">
+<div class="page-header">
+    <div>
+        <h1>Upcoming events</h1>
+        <p class="muted">Pick an event and reserve your seat.</p>
+    </div>
+    <form class="search" method="GET" action="{{ route('events.public') }}" role="search">
+        <input type="search" name="q" value="{{ request('q') }}" maxlength="100" placeholder="Search by event name" aria-label="Search events">
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+<div class="ticket-list">
 @forelse($events as $event)
-    <article class="card">
-        <h2>{{ $event->title }}</h2>
-        <p class="muted">{{ $event->starts_at->format('M j, Y g:i A') }} · {{ $event->location }}</p>
-        <p>{{ Str::limit($event->description, 150) }}</p>
-        <a class="button" href="{{ route('events.show', $event) }}">View & Register</a>
+    <article class="ticket">
+        <div class="ticket-stub">
+            <span class="stub-month">{{ $event->starts_at->format('M') }}</span>
+            <span class="stub-day">{{ $event->starts_at->format('j') }}</span>
+            <span class="stub-weekday">{{ $event->starts_at->format('D') }}</span>
+        </div>
+        <div class="ticket-body">
+            <h2>{{ $event->title }}</h2>
+            <ul class="meta">
+                <li><svg class="icon"><use href="#i-clock"/></svg>{{ $event->starts_at->format('g:i A') }} to {{ $event->ends_at->format('g:i A') }}</li>
+                <li><svg class="icon"><use href="#i-pin"/></svg>{{ $event->location }}</li>
+            </ul>
+            <p class="muted">{{ Str::limit($event->description, 110) }}</p>
+            <div class="ticket-foot">
+                @include('events._seats', ['event' => $event])
+                <a class="button button-small" href="{{ route('events.show', $event) }}">Register</a>
+            </div>
+        </div>
     </article>
 @empty
-    <div class="card"><p>No upcoming events are available.</p></div>
+    <div class="card empty" style="grid-column:1/-1">
+        <strong>{{ request('q') ? 'No events match your search.' : 'No upcoming events yet.' }}</strong>
+        <p style="margin:6px 0 0">{{ request('q') ? 'Try a shorter name, or clear the search.' : 'Check back soon.' }}</p>
+    </div>
 @endforelse
 </div>
-{{ $events->links() }}
+<div style="margin-top:24px">{{ $events->links() }}</div>
+</div>
 @endsection

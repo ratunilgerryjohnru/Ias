@@ -39,7 +39,10 @@ class RegistrationController extends Controller
             'details' => 'Registration ' . $registration->reference . ' for event ' . $event->title,
             'ip_address' => $request->ip(),
         ]);
-        return back()->with('success', 'Registration confirmed. Reference: ' . $registration->reference);
+
+        return back()
+            ->with('success', 'Registration confirmed. Reference: ' . $registration->reference)
+            ->with('reference', $registration->reference);
     }
 
     public function index(Request $request, Event $event)

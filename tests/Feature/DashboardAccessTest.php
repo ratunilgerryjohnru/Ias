@@ -19,6 +19,15 @@ class DashboardAccessTest extends TestCase
             ->assertOk();
     }
 
+    public function test_admins_can_open_the_create_event_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('events.create'))
+            ->assertOk();
+    }
+
     public function test_staff_can_open_the_management_dashboard(): void
     {
         $staff = User::factory()->create(['role' => 'staff']);

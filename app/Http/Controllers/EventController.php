@@ -8,21 +8,35 @@ use App\Models\Event;
 
 class EventController extends Controller
 {
-    public function publicIndex()
+    public function publicIndex(Request $request)
     {
-        $events = Event::where('is_active', true)->where('starts_at', '>=', now())->orderBy('starts_at')->paginate(9);
+        $events = Event::withCount('registrations')
+            ->where('is_active', true)
+            ->where('starts_at', '>=', now())
+            ->when($request->query('q'), fn ($query, $term) => $query->where('title', 'like', '%' . $term . '%'))
+            ->orderBy('starts_at')
+            ->paginate(9)
+            ->withQueryString();
+
         return view('events.public', compact('events'));
     }
 
     public function publicShow(Event $event)
     {
+        $event->loadCount('registrations');
         return view('events.show', compact('event'));
     }
 
     public function index()
     {
         $events = Event::withCount('registrations')->latest()->paginate(12);
-        return view('dashboard', compact('events'));
+        $stats = [
+            'events'        => Event::count(),
+            'active'        => Event::where('is_active', true)->count(),
+            'registrations' => \App\Models\Registration::count(),
+        ];
+
+        return view('dashboard', compact('events', 'stats'));
     }
 
     public function create()

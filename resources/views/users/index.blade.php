@@ -1,9 +1,12 @@
 @extends('layout')
 @section('title', 'Manage Users')
 @section('content')
-<h1>Manage Users</h1>
+<div class="container">
+<div class="page-header">
+<div><span class="badge">Administration</span><h1>Manage users</h1></div>
+</div>
 <p class="muted">Assign members, staff, and admin roles. You cannot change your own role.</p>
-<div class="card" style="overflow-x:auto">
+<div class="card table-wrap">
     <table>
         <thead>
             <tr><th>Name</th><th>Email</th><th>Role</th></tr>
@@ -36,5 +39,6 @@
         </tbody>
     </table>
     {{ $users->links() }}
+</div>
 </div>
 @endsection

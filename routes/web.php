@@ -5,6 +5,8 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\UserController;
+use App\Models\Event;
+use App\Models\Registration;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,7 +14,13 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    return view('landing');
+    $next = Event::withCount('registrations')
+        ->where('is_active', true)
+        ->where('starts_at', '>=', now())
+        ->orderBy('starts_at')
+        ->first();
+
+    return view('landing', compact('next'));
 })->name('home');
 
 Route::middleware('guest')->group(function () {
@@ -24,10 +32,15 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/member/dashboard', function () {
-        return view('member.dashboard');
+        $registrations = Registration::with('event')
+            ->where('email', auth()->user()->email)
+            ->latest()
+            ->get();
+
+        return view('member.dashboard', compact('registrations'));
     })->name('member.dashboard');
     Route::get('/events', [EventController::class, 'publicIndex'])->name('events.public');
-    Route::get('/events/{event}', [EventController::class, 'publicShow'])->name('events.show');
+    Route::get('/events/{event}', [EventController::class, 'publicShow'])->whereNumber('event')->name('events.show');
     Route::post('/events/{event}/register', [RegistrationController::class, 'store'])->name('registrations.store');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -48,5 +61,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/security', [SecurityController::class, 'index'])->name('security.index');
     Route::post('/security/backup', [SecurityController::class, 'backup'])->name('security.backup');
     Route::post('/security/restore', [SecurityController::class, 'restore'])->name('security.restore');
-    Route::post('/security/alerts/{alert}/resolve', [SecurityController::class, 'resolveAlert'])->name('security.resolve');
+    Route::post('/security/alerts/{alert}/resolve', [SecurityController::class, 'resolveAlert'])->name('security.alerts.resolve');
 });

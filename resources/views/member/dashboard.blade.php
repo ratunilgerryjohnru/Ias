@@ -1,29 +1,50 @@
 @extends('layout')
-@section('title','Member Dashboard')
+@section('title','My tickets')
 @section('content')
-<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="container">
+<div class="page-header">
     <div>
-        <span class="badge">Member Dashboard</span>
-        <h1>Welcome, {{ auth()->user()->name }}</h1>
+        <h1>Hi, {{ auth()->user()->name }}</h1>
+        <p class="muted">Your registrations and confirmation codes are here.</p>
     </div>
-    <a class="button" href="{{ route('events.public') }}">Browse Events</a>
+    <a class="button" href="{{ route('events.public') }}">Browse events</a>
 </div>
 
-<div class="grid" style="margin-top:20px">
-    <div class="card">
-        <h2>My Registrations</h2>
-        <p class="muted">Register for an upcoming event and keep the confirmation reference.</p>
-        <a class="button" href="{{ route('events.public') }}">View Events</a>
+<h2 style="margin-bottom:14px">My tickets</h2>
+<div class="ticket-list">
+@forelse($registrations as $registration)
+    <article class="ticket">
+        <div class="ticket-stub">
+            <span class="stub-month">{{ $registration->event->starts_at->format('M') }}</span>
+            <span class="stub-day">{{ $registration->event->starts_at->format('j') }}</span>
+            <span class="stub-weekday">{{ $registration->event->starts_at->format('D') }}</span>
+        </div>
+        <div class="ticket-body">
+            <h2>{{ $registration->event->title }}</h2>
+            <ul class="meta">
+                <li><svg class="icon"><use href="#i-clock"/></svg>{{ $registration->event->starts_at->format('g:i A') }}</li>
+                <li><svg class="icon"><use href="#i-pin"/></svg>{{ $registration->event->location }}</li>
+            </ul>
+            <div class="ticket-foot">
+                <span class="ref-code" style="font-size:15px">{{ $registration->reference }}</span>
+                <span class="pill pill-ok">{{ ucfirst($registration->status) }}</span>
+            </div>
+        </div>
+    </article>
+@empty
+    <div class="card empty" style="grid-column:1/-1">
+        <strong>No tickets yet.</strong>
+        <p style="margin:6px 0 14px">Register for an event and your ticket will show up here.</p>
+        <a class="button" href="{{ route('events.public') }}">Find an event</a>
     </div>
-    <div class="card">
-        <h2>My Account</h2>
-        <p><strong>Name:</strong> {{ auth()->user()->name }}</p>
-        <p><strong>Email:</strong> {{ auth()->user()->email }}</p>
-        <p><span class="badge">Member</span></p>
-    </div>
-    <div class="card">
-        <h2>Privacy and Security</h2>
-        <p class="muted">Personal registration details are validated and protected. Never share your password or account.</p>
-    </div>
+@endforelse
+</div>
+
+<div class="card" style="margin-top:26px;max-width:520px">
+    <h2>My account</h2>
+    <p style="margin:4px 0"><strong>Name:</strong> {{ auth()->user()->name }}</p>
+    <p style="margin:4px 0"><strong>Email:</strong> {{ auth()->user()->email }}</p>
+    <p class="muted" style="font-size:14px">Your details are validated and protected. Never share your password.</p>
+</div>
 </div>
 @endsection
