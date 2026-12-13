@@ -27,7 +27,7 @@
             </ul>
             <div class="ticket-foot">
                 <span class="ref-code" style="font-size:15px">{{ $registration->reference }}</span>
-                <span class="pill pill-ok">{{ ucfirst($registration->status) }}</span>
+                <span class="pill pill-ok">{{ $registration->checked_in_at ? 'Checked in' : ucfirst($registration->status) }}</span>
             </div>
         </div>
     </article>

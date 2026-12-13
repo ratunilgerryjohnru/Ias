@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Registration extends Model
 {
@@ -18,6 +18,7 @@ class Registration extends Model
         return [
             'phone' => 'encrypted',
             'address' => 'encrypted',
+            'checked_in_at' => 'datetime',
         ];
     }
 

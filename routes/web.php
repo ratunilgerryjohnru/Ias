@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:staff,admin'])->group(function () {
     Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
     Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
     Route::get('/events/{event}/registrations', [RegistrationController::class, 'index'])->name('registrations.index');
+    Route::post('/events/{event}/check-in', [RegistrationController::class, 'checkIn'])->name('registrations.check-in');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
