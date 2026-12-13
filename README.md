@@ -66,6 +66,9 @@ php artisan tinker --execute="App\Models\User::where('email', 'you@example.com')
 
 After signing in again, the **Manage Users** link will be available. Do not run the local demo seeder in a public environment.
 
+## Event check-in
+Staff and Admins can check in an attendee from an event's registrations page by entering the ticket code. Each ticket can only be checked in once, and the check-in time is recorded in the audit log and shown alongside the attendee's registration. Members see their checked-in status on their ticket dashboard.
+
 ## Security features
 - Salted password hashes using Laravel/Bcrypt
 - Three failed attempts lock an account for 15 minutes; the counter resets after expiry

@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\Registration;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class RegistrationController extends Controller
@@ -52,5 +54,57 @@ class RegistrationController extends Controller
         $registrations = $event->registrations()->latest()->paginate(20);
 
         return view('registrations.index', compact('event', 'registrations'));
+    }
+
+    public function checkIn(Request $request, Event $event): RedirectResponse
+    {
+        $validated = $request->validate([
+            'reference' => ['required', 'string', 'max:32'],
+        ], [], ['reference' => 'ticket code']);
+
+        $reference = strtoupper(trim($validated['reference']));
+        $registration = $event->registrations()
+            ->where('reference', $reference)
+            ->first();
+
+        if (! $registration) {
+            return back()
+                ->withErrors(['reference' => 'That code is not registered for this event.'])
+                ->withInput();
+        }
+
+        $checkedInAt = now();
+        $wasCheckedIn = DB::transaction(function () use ($request, $event, $registration, $checkedInAt): bool {
+            $updated = Registration::query()
+                ->whereKey($registration->id)
+                ->where('event_id', $event->id)
+                ->whereNull('checked_in_at')
+                ->update([
+                    'checked_in_at' => $checkedInAt,
+                    'updated_at' => $checkedInAt,
+                ]);
+
+            if ($updated !== 1) {
+                return false;
+            }
+
+            AuditLog::create([
+                'user_id' => $request->user()->id,
+                'action' => 'registration_check_in',
+                'subject' => 'registration',
+                'details' => 'Checked in attendee for event: '.$event->title,
+                'ip_address' => $request->ip(),
+            ]);
+
+            return true;
+        });
+
+        if (! $wasCheckedIn) {
+            return back()
+                ->withErrors(['reference' => 'This attendee has already been checked in.'])
+                ->withInput();
+        }
+
+        return back()->with('success', $registration->full_name.' checked in successfully.');
     }
 }

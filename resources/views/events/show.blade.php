@@ -27,7 +27,7 @@
                 <div class="ticket-body">
                     <h2>You are registered</h2>
                     <span class="ref-code">{{ session('reference') }}</span>
-                    <p class="muted" style="font-size:14px">Keep this code. Show it at check-in.</p>
+                    <p class="muted" style="font-size:14px">Keep this code and show it to the host when you arrive for check-in.</p>
                 </div>
             </div>
         @endif

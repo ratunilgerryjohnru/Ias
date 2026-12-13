@@ -79,6 +79,81 @@ class RegistrationControllerTest extends TestCase
         $this->assertSame('123 Test Street', $registration->fresh()->address);
     }
 
+    public function test_staff_can_check_in_an_attendee_once_using_the_ticket_code(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $event = $this->createOpenEvent($staff);
+        $registration = Registration::create([
+            'event_id' => $event->id,
+            'full_name' => 'Event Member',
+            'email' => 'member@example.com',
+            'reference' => 'EVT-TEST123',
+        ]);
+
+        $this->actingAs($staff)
+            ->get(route('registrations.index', $event))
+            ->assertOk()
+            ->assertSee('Check in attendee')
+            ->assertSee('EVT-XXXXXXXX');
+
+        $this->actingAs($staff)
+            ->from(route('registrations.index', $event))
+            ->post(route('registrations.check-in', $event), ['reference' => ' evt-test123 '])
+            ->assertRedirect(route('registrations.index', $event))
+            ->assertSessionHas('success', 'Event Member checked in successfully.');
+
+        $checkedInAt = $registration->fresh()->checked_in_at;
+        $this->assertNotNull($checkedInAt);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $staff->id,
+            'action' => 'registration_check_in',
+            'subject' => 'registration',
+        ]);
+
+        $this->actingAs($staff)
+            ->from(route('registrations.index', $event))
+            ->post(route('registrations.check-in', $event), ['reference' => $registration->reference])
+            ->assertRedirect(route('registrations.index', $event))
+            ->assertSessionHasErrors([
+                'reference' => 'This attendee has already been checked in.',
+            ]);
+
+        $this->assertSame(
+            $checkedInAt->toDateTimeString(),
+            $registration->fresh()->checked_in_at->toDateTimeString(),
+        );
+        $this->assertDatabaseCount('audit_logs', 1);
+    }
+
+    public function test_check_in_rejects_another_events_ticket_and_members(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $member = User::factory()->create(['role' => 'member']);
+        $event = $this->createOpenEvent($staff);
+        $otherEvent = $this->createOpenEvent($staff);
+        $registration = Registration::create([
+            'event_id' => $event->id,
+            'full_name' => 'Event Member',
+            'email' => 'member@example.com',
+            'reference' => 'EVT-TEST123',
+        ]);
+
+        $this->actingAs($staff)
+            ->from(route('registrations.index', $otherEvent))
+            ->post(route('registrations.check-in', $otherEvent), ['reference' => $registration->reference])
+            ->assertRedirect(route('registrations.index', $otherEvent))
+            ->assertSessionHasErrors([
+                'reference' => 'That code is not registered for this event.',
+            ]);
+
+        $this->actingAs($member)
+            ->post(route('registrations.check-in', $event), ['reference' => $registration->reference])
+            ->assertForbidden();
+
+        $this->assertNull($registration->fresh()->checked_in_at);
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
     private function createOpenEvent(User $user): Event
     {
         $startsAt = now()->addDay();
