@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthControllerTest extends TestCase
@@ -42,5 +45,52 @@ class AuthControllerTest extends TestCase
         $this->get(route('register'))
             ->assertOk()
             ->assertSee($notice);
+    }
+
+    public function test_registration_stores_a_salted_password_hash_and_accepts_the_correct_password(): void
+    {
+        $password = 'Secure12345!';
+
+        $response = $this->post(route('register.attempt'), [
+            'name' => 'Secure Member',
+            'email' => 'secure.member@gmail.com',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('home'));
+
+        $user = User::where('email', 'secure.member@gmail.com')->firstOrFail();
+        $storedPassword = DB::table('users')->where('id', $user->id)->value('password');
+
+        $this->assertNotSame($password, $storedPassword);
+        $this->assertTrue(Hash::check($password, $storedPassword));
+        $this->assertTrue(Hash::check($password, $user->password));
+
+        $this->post(route('logout'))
+            ->assertRedirect('/');
+
+        $this->post(route('login.attempt'), [
+            'email' => 'secure.member@gmail.com',
+            'password' => $password,
+        ])->assertRedirect(route('member.dashboard'));
+    }
+
+    public function test_registration_rejects_a_weak_password(): void
+    {
+        $this->from(route('register'))
+            ->post(route('register.attempt'), [
+                'name' => 'Secure Member',
+                'email' => 'secure.member@gmail.com',
+                'password' => 'weak123',
+                'password_confirmation' => 'weak123',
+            ])
+            ->assertRedirect(route('register'))
+            ->assertInvalid(['password']);
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'secure.member@gmail.com',
+        ]);
     }
 }

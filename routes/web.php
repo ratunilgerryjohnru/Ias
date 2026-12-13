@@ -61,5 +61,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/security', [SecurityController::class, 'index'])->name('security.index');
     Route::post('/security/backup', [SecurityController::class, 'backup'])->name('security.backup');
     Route::post('/security/restore', [SecurityController::class, 'restore'])->name('security.restore');
+    Route::post('/security/restore-demo/reset', [SecurityController::class, 'resetRestoreDemo'])->name('security.restore-demo.reset');
+    Route::post('/security/restore-demo/change', [SecurityController::class, 'changeRestoreDemo'])->name('security.restore-demo.change');
     Route::post('/security/alerts/{alert}/resolve', [SecurityController::class, 'resolveAlert'])->name('security.alerts.resolve');
 });

@@ -68,10 +68,10 @@ After signing in again, the **Manage Users** link will be available. Do not run 
 
 ## Security features
 - Salted password hashes using Laravel/Bcrypt
-- Three failed attempts lock an account for 15 minutes
+- Three failed attempts lock an account for 15 minutes; the counter resets after expiry
 - Admin and Staff role-based access
 - Audit trail for logins and event actions
-- Intrusion alerts for repeated failed logins
+- Intrusion alerts for repeated failed logins, with an unresolved-alert count in the admin navigation
 - Laravel encrypted casts protect phone and address fields
-- SQLite backup and restore in the Admin Security Center
+- Encrypted SQLite backup and integrity-checked restore in the Admin Security Center, with an isolated restore demo record
 - Server-side validation, CSRF protection, and Eloquent parameterized queries

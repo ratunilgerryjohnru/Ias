@@ -43,7 +43,12 @@
                 @endif
                 @if(auth()->user()->role === 'admin')
                     <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Users</a>
-                    <a class="nav-link {{ request()->routeIs('security.*') ? 'active' : '' }}" href="{{ route('security.index') }}">Security</a>
+                    <a class="nav-link {{ request()->routeIs('security.*') ? 'active' : '' }}" href="{{ route('security.index') }}">
+                        Security
+                        @if($unresolvedSecurityAlertCount > 0)
+                            <span aria-label="Unresolved security alerts: {{ $unresolvedSecurityAlertCount }}">({{ $unresolvedSecurityAlertCount }})</span>
+                        @endif
+                    </a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

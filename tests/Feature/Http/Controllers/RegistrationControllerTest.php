@@ -3,8 +3,10 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Registration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class RegistrationControllerTest extends TestCase
@@ -54,6 +56,27 @@ class RegistrationControllerTest extends TestCase
             'subject' => 'registration',
             'details' => 'Event registration created',
         ]);
+    }
+
+    public function test_phone_and_address_are_encrypted_at_rest(): void
+    {
+        $user = User::factory()->create(['role' => 'member']);
+        $event = $this->createOpenEvent($user);
+        $registration = Registration::create([
+            'event_id' => $event->id,
+            'full_name' => 'Event Member',
+            'email' => 'member@example.com',
+            'phone' => '+63 912 345 6789',
+            'address' => '123 Test Street',
+            'reference' => 'EVT-TEST123',
+        ]);
+
+        $raw = DB::table('registrations')->where('id', $registration->id)->first();
+
+        $this->assertNotSame('+63 912 345 6789', $raw->phone);
+        $this->assertNotSame('123 Test Street', $raw->address);
+        $this->assertSame('+63 912 345 6789', $registration->fresh()->phone);
+        $this->assertSame('123 Test Street', $registration->fresh()->address);
     }
 
     private function createOpenEvent(User $user): Event
